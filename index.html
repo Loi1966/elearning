@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🎄 Chat App – Edition</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to bottom, #ffefba, #ffffff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .chat-container {
+      width: 650px;
+      height: 80vh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 15px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.3);
+      overflow: hidden;
+      background-color: #fff5f0;
+      border: 2px solid #e63946;
+    }
+
+    .chat-header {
+      background-color: #e63946;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    #messages {
+      flex: 1;
+      padding: 20px;
+      list-style: none;
+      overflow-y: auto;
+      background: #f1faee;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Tin nhắn cơ bản */
+    #messages li {
+      padding: 12px 15px;
+      border-radius: 15px;
+      max-width: 70%;
+      font-size: 1.2rem;
+      word-wrap: break-word;
+      box-shadow: 0 0 5px rgba(255,0,0,0.5); /* glow đỏ nhạt */
+      transition: all 0.2s;
+    }
+
+    /* Tin nhắn của mình */
+    .me {
+      background-color: #f94144; /* đỏ nổi bật */
+      color: #fff;
+      margin-left: auto; /* canh bên phải */
+      text-align: right;
+      box-shadow: 0 0 10px #f94144; /* glow đỏ */
+    }
+
+    /* Tin nhắn người khác */
+    .other {
+      background-color: #43aa8b; /* xanh lá */
+      color: #fff;
+      margin-right: auto; /* canh bên trái */
+      text-align: left;
+      box-shadow: 0 0 10px #43aa8b; /* glow xanh */
+    }
+
+    .input-area {
+      display: flex;
+      padding: 15px;
+      background-color: #ffe066;
+      gap: 10px;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      font-size: 1.2rem;
+    }
+
+    .input-area button {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 12px;
+      background-color: #e63946;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .input-area button:hover {
+      background-color: #d62828;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">🎄 Chat App – Edition</div>
+    <ul id="messages"></ul>
+    <div class="input-area">
+      <input id="nickname" placeholder="Your nickname" style="width:150px"/>
+      <input id="input" autocomplete="off" placeholder="Type your message..."/>
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+    const messages = document.getElementById("messages");
+    const input = document.getElementById("input");
+    const nicknameInput = document.getElementById("nickname");
+
+    socket.on("chat message", (data) => {
+      const li = document.createElement("li");
+      li.textContent = `${data.nickname}: ${data.message}`;
+
+      if(data.nickname === nicknameInput.value.trim()) {
+        li.className = "me";
+      } else {
+        li.className = "other";
+      }
+
+      messages.appendChild(li);
+      messages.scrollTop = messages.scrollHeight;
+    });
+
+    function sendMessage() {
+      const msg = input.value.trim();
+      const nick = nicknameInput.value.trim() || "Anonymous";
+      if(!msg) return;
+      socket.emit("chat message", { nickname: nick, message: msg });
+      input.value = "";
+    }
+
+    input.addEventListener("keypress", (e) => {
+      if(e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>
